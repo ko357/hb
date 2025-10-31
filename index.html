@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html>
+
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>الخلاصة - اختبار السلوك التنظيمي</title>
+
+  <style>
+    /* إعدادات الخط والأنماط الأساسية مع تفضيل خط عربي مريح مثل Cairo */
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f0f4f8; /* خلفية فاتحة وناعمة */
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* يبدأ المحتوى من الأعلى */
+        }
+        .quiz-container {
+            width: 100%; /* لملء شاشة الهاتف بالكامل */
+            max-width: 900px;
+            margin: 0; /* إزالة الهوامش الجانبية للهاتف */
+            padding: 1rem;
+            background-color: #ffffff;
+            box-shadow: none; /* إزالة الظل في وضع ملء الشاشة */
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* تعديل للمتصفحات الكبيرة لإعادة إضافة بعض الجماليات */
+        @media (min-width: 640px) {
+            .quiz-container {
+                margin: 2rem auto;
+                padding: 1.5rem;
+                border-radius: 16px;
+                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+                min-height: auto;
+            }
+        }
+
+        /* أنماط بطاقة السؤال */
+        .question-card {
+            padding: 1rem 0;
+            flex-grow: 1;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        /* أنماط زر الخيارات */
+        .option-button {
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+            text-align: right;
+            border-width: 2px;
+        }
+        .option-button:hover:not(.selected):not(.correct):not(.incorrect) {
+            background-color: #e0f2fe; /* أزرق فاتح عند التمرير */
+            border-color: #60a5fa;
+            transform: translateY(-1px);
+        }
+        /* النمط المحدد للإجابة */
+        .option-button.selected {
+            background-color: #dbeafe; /* أزرق فاتح جداً عند التحديد */
+            border-color: #3b82f6;
+            font-weight: 600;
+        }
+        /* نمط الإجابة الصحيحة (يستخدم في عرض النتائج) */
+        .option-button.correct {
+            background-color: #d1fae5; /* أخضر فاتح جداً */
+            border-color: #10b981;
+            font-weight: bold;
+            pointer-events: none; /* تعطيل الضغط عليها بعد الانتهاء */
+        }
+        /* نمط الإجابة الخاطئة (يستخدم في عرض النتائج) */
+        .option-button.incorrect {
+            background-color: #fee2e2; /* أحمر فاتح جداً */
+            border-color: #ef4444;
+            font-weight: bold;
+            pointer-events: none;
+        }
+
+        /* أنماط شريط التقدم */
+        .progress-bar-fill {
+            transition: width 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94); /* منحنى أفضل للحركة */
+        }
+
+        /* رسوم متحركة */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+  </style>
+
+  
+</head>
+<body>
+  <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- خط Cairo (الأكثر شيوعًا للغة العربية) -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    
+
+
+
+    <div class="quiz-container">
+        <!-- قسم المطور والعنوان -->
+        <header class="text-center mb-6 pt-4">
+            <p class="text-sm text-gray-500 font-medium">المطور: A/Kourdy</p>
+            <h1 class="text-4xl font-extrabold text-blue-800 mt-1 mb-4">الخلاصة</h1>
+            <p class="text-xl text-gray-700">اختبار في مادة السلوك التنظيمي (40 سؤال)</p>
+        </header>
+
+        <!-- شريط التقدم والعداد -->
+        <div id="progress-container" class="mb-8">
+            <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
+                <div id="progress-bar-fill" class="progress-bar-fill h-full bg-blue-600" style="width: 0%"></div>
+            </div>
+            <p id="progress-text" class="text-sm text-gray-600 mt-1 text-left"></p>
+        </div>
+
+
+        <!-- قسم الأسئلة (سؤال واحد في كل مرة) -->
+        <div id="quiz-section">
+            <!-- سيتم إضافة السؤال الحالي هنا بواسطة JavaScript -->
+        </div>
+
+        <!-- زر التنقل (التالي/الإنهاء) -->
+        <div id="submit-section" class="mt-auto py-4 border-t border-gray-100 sticky bottom-0 bg-white">
+            <button id="submit-quiz-btn"
+                    class="w-full px-12 py-3 bg-blue-600 text-white font-bold rounded-xl text-lg shadow-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition duration-300"
+                    disabled>
+                السؤال التالي
+            </button>
+        </div>
+
+        <!-- قسم النتائج النهائية -->
+        <div id="results-summary-section" class="hidden my-8">
+            <div class="bg-blue-600 text-white p-6 rounded-xl text-center shadow-2xl">
+                <h2 class="text-3xl font-extrabold mb-3">نتائج الاختبار النهائية</h2>
+                <p id="final-score" class="text-6xl font-black mb-6 animate-pulse">--/40</p>
+                <p id="results-message" class="text-xl font-medium"></p>
+                <p class="mt-4 text-sm opacity-90">راجع إجاباتك بالتفصيل أدناه لمعرفة النقاط التي تحتاج لتركيز.</p>
+            </div>
+        </div>
+
+        <!-- قسم الإجابات والحلول المفصلة -->
+        <div id="detailed-results-section" class="hidden mt-6 mb-8">
+            <h3 class="text-2xl font-bold text-gray-800 mb-4 border-b pb-2">تفاصيل الإجابات</h3>
+            <!-- سيتم ملؤه بواسطة JavaScript -->
+        </div>
+
+    </div>
+
+  <script>
+    // بيانات الأسئلة (كما هي)
+        const quizData = [
+            {
+                question: "1. أي من المحددات التالية للشخصية تعتبر فطرية ومكتسبة مثل سرعة الانفعال والقدرة على التحكم في الغضب؟",
+                options: ["عوامل جسمانية", "عوامل نفسية (مزاجية)", "عوامل بيئية", "عوامل ثقافية"],
+                answer: "عوامل نفسية (مزاجية)",
+                rationale: "تشير العوامل النفسية (المزاجية) إلى الخصائص الانفعالية والمزاجية الفطرية والمكتسبة التي تؤثر في شخصية الفرد، مثل سرعة الانفعال والقدرة على التحكم في الغضب."
+            },
+            {
+                question: "2. المكون الأساسي للشخصية الذي يحكمه مبدأ اللذة ويسعى للإشباع الفوري في نظرية فرويد هو:",
+                options: ["الأنا (Ego)", "الأنا الأعلى (Superego)", "الهو (Id)", "اللاشعور"],
+                answer: "الهو (Id)",
+                rationale: "الهو هو الجانب الغريزي والبدائي للشخصية، الذي يعمل وفقاً لمبدأ اللذة ويسعى للإشباع الفوري للرغبات دون اعتبار للواقع."
+            },
+            {
+                question: "3. وفقًا لنظرية فرويد، المكون الذي يمثل الضمير والقيم الأخلاقية هو:",
+                options: ["الهو", "الأنا الأعلى", "الأنا", "الشعور"],
+                answer: "الأنا الأعلى (Superego)",
+                rationale: "الأنا الأعلى يمثل القيم والمعايير الأخلاقية والمثل العليا، وهو بمثابة الضمير الذي يسعى إلى الكمال وكبح جماح رغبات الهو."
+            },
+            {
+                question: "4. عندما تنظر الشخصية إلى أن الغاية تبرر الوسيلة وتتسم بالأنانية والمناورة، فإنها تعرف بـ:",
+                options: ["الشخصية من نمط (أ)", "الشخصية الميكافيلية", "الشخصية ذات موقع حكم داخلي", "الشخصية الانطوائية"],
+                answer: "الشخصية الميكافيلية",
+                rationale: "تتسم الشخصية الميكافيلية بالبراغماتية الشديدة، والاعتقاد بأن الغاية تبرر الوسيلة، والقدرة على التلاعب بالآخرين لتحقيق الأهداف."
+            },
+            {
+                question: "5. عندما يعيد الفرد فشله إلى 'الحظ' أو 'الظروف الخارجية' فإنه يمتلك:",
+                options: ["موقع حكم داخلي", "نزعة للسيطرة", "موقع حكم خارجي", "نمط شخصية (أ)"],
+                answer: "موقع حكم خارجي",
+                rationale: "الشخصية ذات موقع الحكم الخارجي تعتقد أن نتائج حياتها (نجاحاً أو فشلاً) تسيطر عليها قوى خارجية مثل الحظ أو القدر أو الآخرين، وليس بجهودها الذاتية."
+            },
+            {
+                question: "6. أي نمط من الشخصية يتسم بالمنافسة والعدوانية والعمل السريع وغالبًا ما يعاني من ضغط؟",
+                options: ["نمط (ب)", "نمط (أ)", "الشخصية المتوازنة", "الشخصية الميكافيلية"],
+                answer: "نمط (أ)",
+                rationale: "شخصية نمط (أ) معروفة بالحاجة الملحة للإنجاز، والعدوانية، والتنافسية، والعمل تحت ضغط، مما يجعلها عرضة للتوتر وأمراض القلب."
+            },
+            {
+                question: "7. أي من التالي يعتبر من خصائص السمات؟",
+                options: ["يمكن الاستدلال عليها بشكل مباشر", "تتغير بشكل يومي ومستمر", "لا يمكن الاستدلال عليها بشكل مباشر", "تعتمد فقط على العوامل الجسمانية"],
+                answer: "لا يمكن الاستدلال عليها بشكل مباشر",
+                rationale: "السمات هي خصائص كامنة لا يمكن ملاحظتها مباشرة، بل يُستدل عليها من خلال الأنماط السلوكية المتكررة والمستقرة للفرد في مواقف مختلفة."
+            },
+            {
+                question: "8. المواءمة بين الشخصية والوظيفة (Person-Job Fit) تؤدي إلى تحقيق:",
+                options: ["الصراع الوظيفي", "التوتر النفسي", "الرضا الوظيفي", "الغموض الوظيفي"],
+                answer: "الرضا الوظيفي",
+                rationale: "عندما تتوافق خصائص وشخصية الفرد مع متطلبات وبيئة الوظيفة، فإن ذلك يزيد من رضاه الوظيفي ويحسن من أدائه."
+            },
+            {
+                question: "9. النظرية التي مضمونها أن هناك تناقضًا بين الإنسان النافع وألا يكون في وضعية روتينية هي نظرية:",
+                options: ["التحليل النفسي لفرويد", "العوامل الخمسة للشخصية", "النضج لكريس", "التعلم الاجتماعي"],
+                answer: "النضج لكريس",
+                rationale: "نظرية النضج لكريس (Chris Argyris) تركز على التناقض بين حاجة الفرد الناضج للاستقلالية والتحدي، وبين بيئات العمل الروتينية والتحكمية."
+            },
+            {
+                question: "10. الصفة التي تمثل مدى التفاؤل والود وحب الاختلاط بالآخرين ضمن نموذج العوامل الخمسة هي:",
+                options: ["الانبساطية", "الضمير الحي", "المقبولية", "العصابية"],
+                answer: "الانبساطية",
+                rationale: "الانبساطية (Extraversion) هي السمة التي تعكس مدى اجتماعية الفرد، وحبه للتفاعل مع الآخرين، وحيويته، وتفاؤله."
+            },
+            {
+                question: "11. المكون الذي يحكمه مبدأ الواقع ويسعى للموازنة بين رغبات 'الهو' ومتطلبات 'الأنا الأعلى' هو:",
+                options: ["الهو (Id)", "الأنا (Ego)", "الأنا الأعلى (Superego)", "الوعي"],
+                answer: "الأنا (Ego)",
+                rationale: "الأنا يعمل وفقاً لمبدأ الواقع، حيث يسعى لإشباع رغبات الهو بطرق مقبولة اجتماعياً وتتوافق مع متطلبات الأنا الأعلى والبيئة الخارجية."
+            },
+            {
+                question: "12. الشخصية التي تتمتع بالهدوء والبطء وعدم المنافسة الشديدة هي عادةً من نمط:",
+                options: ["نمط (أ)", "الشخصية الميكافيلية", "نمط (ب)", "الشخصية ذات موقع حكم داخلي"],
+                answer: "نمط (ب)",
+                rationale: "شخصية نمط (ب) تتسم بالهدوء، والاسترخاء، وعدم الشعور بضغط الوقت، والميل إلى التفكير الإبداعي على حساب المنافسة الشديدة."
+            },
+            {
+                question: "13. أي من العناصر التالية هو مثال على العوامل الجسمانية المحددة للشخصية؟",
+                options: ["الذكاء", "القيم والمعتقدات", "قوة النظر", "ثقافة احترام كبار السن"],
+                answer: "قوة النظر",
+                rationale: "العوامل الجسمانية تشمل الخصائص المتعلقة بالتكوين الجسدي للفرد مثل الطول، الوزن، الشكل العام، والقدرات الحسية مثل قوة النظر أو السمع."
+            },
+            {
+                question: "14. وفقًا لنظرية السمات، السمات هي خصائص:",
+                options: ["مؤقتة وتتغير باستمرار", "قابلة للقياس المباشر", "مستقرة نسبيًا عبر المواقف", "خاصة بالبيئة فقط"],
+                answer: "مستقرة نسبيًا عبر المواقف",
+                rationale: "السمات هي خصائص دائمة نسبياً وتتسم بالثبات، مما يجعلها أنماطاً متوقعة للسلوك في مختلف الظروف."
+            },
+            {
+                question: "15. الشخص الذي يتمتع بدرجة عالية من الانفتاح على الخبرة يكون:",
+                options: ["تقليديًا وغير مستعد للتغيير", "مبدعًا وفضوليًا", "منظمًا وموثوقًا به", "قلقًا ومتوترًا"],
+                answer: "مبدعًا وفضوليًا",
+                rationale: "الانفتاح على الخبرة (Openness to Experience) يشير إلى مدى فضول الفرد، وخياله، وحبه للتنوع، واستعداده لتقبل الأفكار والتجارب الجديدة."
+            },
+            {
+                question: "16. أي من خصائص الشخصية يعتبر مؤشراً قوياً على التنظيم والمسؤولية والموثوقية؟",
+                options: ["الانبساطية", "الضمير الحي (الاجتهاد)", "العصابية", "المقبولية"],
+                answer: "الضمير الحي (الاجتهاد)",
+                rationale: "الضمير الحي (Conscientiousness) يعكس مدى تنظيم الفرد، واجتهاده، وموثوقيته، وتوجيهه نحو الهدف، وهو مؤشر قوي لأداء العمل."
+            },
+            {
+                question: "17. أي مستوى من مستويات الوعي الثلاثة لدى فرويد يحتوي على الأفكار والرغبات التي لا يدركها الفرد ولكنها تؤثر في سلوكه؟",
+                options: ["الشعور", "ما قبل الشعور", "اللاشعور", "الأنا"],
+                answer: "اللاشعور",
+                rationale: "يضم اللاشعور (Unconscious) الرغبات والدوافع الغريزية والمخاوف التي لا يستطيع الفرد الوصول إليها بسهولة، ولكنهما يؤثران بقوة في سلوكه."
+            },
+            {
+                question: "18. الأفراد الذين يمتلكون موقع حكم داخلي يميلون إلى تفسير نتائج النجاح والفشل بناءً على:",
+                options: ["الظروف الخارجية", "قدراتهم وجهودهم الذاتية", "الحظ", "قوة الآخرين"],
+                answer: "قدراتهم وجهودهم الذاتية",
+                rationale: "موقع الحكم الداخلي (Internal Locus of Control) يجعل الفرد يعتقد أن نتائجه تُحدد بجهده وعمله وتحكمه الشخصي في المواقف."
+            },
+            {
+                question: "19. أحد العوامل النفسية المحددة للشخصية هو العوامل المعرفية التي تشمل:",
+                options: ["الشكل العام والطول", "سرعة الانفعال", "القيم والمعتقدات المكتسبة", "الذكاء والمهارات (فطرية ومكتسبة)"],
+                answer: "الذكاء والمهارات (فطرية ومكتسبة)",
+                rationale: "العوامل النفسية المعرفية تتعلق بالعمليات العقلية للفرد، وأهمها الذكاء والقدرات العقلية والمهارات التي يكتسبها."
+            },
+            {
+                question: "20. نظرية النضج لكريس تركز على التناقض بين الإنسان الناضج وإطار العمل الإداري الذي يتسم بـ:",
+                options: ["التشجيع على المبادرة", "الروتينية والسيطرة", "اللامركزية", "المرونة"],
+                answer: "الروتينية والسيطرة",
+                rationale: "كريس أرجريس أكد أن الإطار التنظيمي التقليدي يفرض الروتين والسيطرة، مما يتعارض مع تطلعات الأفراد الناضجين للاستقلالية والمشاركة."
+            },
+            {
+                question: "21. أي مما يلي لا يعتبر من وظائف الإدارة الأساسية؟",
+                options: ["التخطيط", "التنظيم", "التنفيذ", "القيادة والتحفيز"],
+                answer: "التنفيذ",
+                rationale: "الوظائف الأربع الأساسية للإدارة هي: التخطيط، التنظيم، القيادة (أو التوجيه)، والرقابة. 'التنفيذ' هو عملية ضمنية وليست وظيفة أساسية منفصلة مثل الوظائف الأربعة."
+            },
+            {
+                question: "22. السمة التي تعبر عن مدى ميل الفرد إلى القلق وعدم الاستقرار الانفعالي ضمن نموذج العوامل الخمسة هي:",
+                options: ["الضمير الحي", "المقبولية", "العصابية (عدم الاستقرار العاطفي)", "الانبساطية"],
+                answer: "العصابية (عدم الاستقرار العاطفي)",
+                rationale: "العصابية (Neuroticism) تشير إلى مدى تقلب المزاج، والقلق، والتوتر، والميل إلى التجارب العاطفية السلبية."
+            },
+            {
+                question: "23. الشخصية ذات الميكافيلية المنخفضة تميل إلى:",
+                options: ["التلاعب بالآخرين", "الالتزام بالمبادئ الأخلاقية", "التركيز على تحقيق الأهداف بأي ثمن", "السعي وراء السلطة فقط"],
+                answer: "الالتزام بالمبادئ الأخلاقية",
+                rationale: "الأشخاص ذوو الميكافيلية المنخفضة يميلون إلى العمل وفقاً لمعايير أخلاقية، ويولون أهمية أكبر للولاء والتعاون بدلاً من المناورة."
+            },
+            {
+                question: "24. أي من أنماط الشخصية يفضل التحكم والسيطرة والمبادرة وتحمل المخاطر؟",
+                options: ["نمط (ب)", "شخصية ذات موقع حكم خارجي", "شخصية ذات موقع حكم داخلي", "الشخصية الميكافيلية"],
+                answer: "شخصية ذات موقع حكم داخلي",
+                rationale: "الأفراد ذوو موقع الحكم الداخلي يشعرون بالقدرة على التحكم في مصيرهم، مما يدفعهم للمبادرة وتحمل المخاطر واتخاذ القرارات."
+            },
+            {
+                question: "25. المبدأ الذي يحكم عمل 'الأنا' في نظرية التحليل النفسي لفرويد هو:",
+                options: ["مبدأ اللذة", "مبدأ الواقع", "مبدأ الأخلاق", "مبدأ الانفعال"],
+                answer: "مبدأ الواقع",
+                rationale: "مبدأ الواقع يوجه الأنا لإيجاد طرق واقعية ومناسبة لإشباع رغبات الهو، مع الأخذ في الاعتبار القيود البيئية والاجتماعية."
+            },
+            {
+                question: "26. الشخصية التي تعتقد أن النتائج تحددها القوى الخارجية والحظ والصدفة تسمى:",
+                options: ["شخصية ذات موقع حكم داخلي", "شخصية ذات موقع حكم خارجي", "نمط (أ)", "نمط (ب)"],
+                answer: "شخصية ذات موقع حكم خارجي",
+                rationale: "كما ذكرنا، موقع الحكم الخارجي هو الاعتقاد بأن قوى خارجة عن إرادة الفرد تتحكم في نتائج حياته."
+            },
+            {
+                question: "27. في نموذج العوامل الخمسة، تشير المقبولية إلى:",
+                options: ["الابتكار والإبداع", "الطموح والاجتهاد", "الود والتعاون والثقة بالآخرين", "القلق والتوتر"],
+                answer: "الود والتعاون والثقة بالآخرين",
+                rationale: "المقبولية (Agreeableness) هي السمة التي تعكس مدى لطف الفرد، وثقته بالآخرين، وتعاطفه، وتعاونيته."
+            },
+            {
+                question: "28. 'المرونة' كخاصية من خصائص الشخصية مهمة في البيئة التي تتسم بـ:",
+                options: ["الاستقرار والثبات", "الروتين والرتابة", "التغير الدائم والمستمر", "عدم وجود تحديات"],
+                answer: "التغير الدائم والمستمر",
+                rationale: "المرونة هي قدرة الفرد على التكيف مع الظروف الجديدة والتغييرات، وهي خاصية حاسمة للنجاح في البيئات التنظيمية الديناميكية."
+            },
+            {
+                question: "29. أي من العوامل التالية يعد مثالاً على المحددات البيئية الخارجية للشخصية؟",
+                options: ["المهارات المعرفية", "التفاعلات مع الأفراد والمجموعات المحيطة", "الخصائص المتعلقة بالجسم", "المزاجية الفطرية"],
+                answer: "التفاعلات مع الأفراد والمجموعات المحيطة",
+                rationale: "العوامل البيئية الخارجية تشمل الثقافة، والمجتمع، والطبقة الاجتماعية، والتفاعلات المباشرة مع الأسرة والأصدقاء والمجموعات، والتي تشكل القيم والعادات."
+            },
+            {
+                question: "30. الشخصية ذات نمط (ب) تتسم بـ:",
+                options: ["التنافسية والضغط العالي", "الاسترخاء وعدم الاستعجال", "المناورة والأنانية", "التحكم والسيطرة"],
+                answer: "الاسترخاء وعدم الاستعجال",
+                rationale: "يتميز نمط (ب) بالتفكير الهادئ والإبداعي، والعمل بوتيرة مريحة، وقلة التنافسية والعدوانية."
+            },
+            {
+                question: "31. قانون الأثر (Law of Effect) في نظرية التعلم يشير إلى أن السلوك الجديد يتم اكتسابه وتكراره إذا كان:",
+                options: ["مصحوبًا بعقاب", "غير مرتبط بأي نتيجة", "مصحوبًا بإثراء (تعزيز/مكافأة)", "يتم تجاهله"],
+                answer: "مصحوبًا بإثراء (تعزيز/مكافأة)",
+                rationale: "قانون الأثر ينص على أن السلوكيات التي تتبعها نتائج إيجابية (تعزيز/مكافأة) تميل إلى التكرار، بينما السلوكيات التي تتبعها نتائج سلبية (عقاب) تميل إلى التضاؤل."
+            },
+            {
+                question: "32. المفهوم الذي يشير إلى مجموعة الصفات والخصائص التي تميز الفرد وتتحدد بمجموعة من العوامل هو:",
+                options: ["السلوك", "الإدراك", "الشخصية", "الدافعية"],
+                answer: "الشخصية",
+                rationale: "الشخصية هي المفهوم الشامل الذي يجمع بين الصفات السلوكية والجسمانية والنفسية والبيئية التي تجعل الفرد فريداً ومميزاً عن الآخرين."
+            },
+            {
+                question: "33. مستوى 'ما قبل الشعور' في نظرية فرويد يشمل:",
+                options: ["الأفكار التي يصعب تذكرها أبدًا", "المعلومات التي يمكن تذكرها بسهولة عند الحاجة", "المحتوى الغريزي للفرد", "الضمير والقيم الأخلاقية"],
+                answer: "المعلومات التي يمكن تذكرها بسهولة عند الحاجة",
+                rationale: "ما قبل الشعور (Preconscious) يحتوي على الذكريات والأفكار التي ليست في دائرة الوعي حالياً، ولكن يمكن استدعاؤها للوعي بسهولة (مثل رقم هاتف قديم)."
+            },
+            {
+                question: "34. أي نمط من الشخصية يرى أن الفشل ناتج عن سوء التخطيط أو قلة الجهد؟",
+                options: ["شخصية ذات موقع حكم خارجي", "شخصية ذات موقع حكم داخلي", "الشخصية الانطوائية", "الشخصية العصابية"],
+                answer: "شخصية ذات موقع حكم داخلي",
+                rationale: "الأفراد ذوو موقع الحكم الداخلي يتحملون مسؤولية نتائجهم ويعتقدون أن الفشل يعود لتقصيرهم أو قراراتهم، وليس لعوامل خارجية."
+            },
+            {
+                question: "35. أحد الخصائص المميزة لسمة الانفتاح على الخبرة هي:",
+                options: ["التحفظ والتقليدية", "الجمود وعدم الإبداع", "الاهتمام بالفن والثقافة والخيال", "الحاجة إلى الهدوء والوحدة"],
+                answer: "الاهتمام بالفن والثقافة والخيال",
+                rationale: "الانفتاح يرتبط ارتباطاً وثيقاً بتقدير الفن والجمال، والخيال الواسع، والفضول الفكري، والعمق الثقافي."
+            },
+            {
+                question: "36. ما هي الوظيفة الإدارية التي تتضمن التفكير المستقبلي وتحديد الأهداف ووضع الخطط؟",
+                options: ["القيادة", "التنظيم", "الرقابة", "التخطيط"],
+                answer: "التخطيط",
+                rationale: "التخطيط هو الوظيفة التي تحدد أين نحن، وإلى أين نريد أن نصل، وتضع الخطوات اللازمة لتحقيق الأهداف المستقبلية."
+            },
+            {
+                question: "37. في نظرية فرويد، إذا سيطر الهو على السلوك، فإن الفرد يتسم بـ:",
+                options: ["المثالية والأخلاقية", "الواقعية والاتزان", "الاندفاع والبحث عن الإشباع الفوري", "القلق والتوتر"],
+                answer: "الاندفاع والبحث عن الإشباع الفوري",
+                rationale: "لأن الهو يعمل بمبدأ اللذة، فإن سيطرته تؤدي إلى سلوك متهور وغير منضبط يسعى لإشباع الرغبات دون تأجيل."
+            },
+            {
+                question: "38. أي سمة من العوامل الخمسة هي الأقل تأثيراً في أداء العمل بشكل عام؟",
+                options: ["الانبساطية", "الضمير الحي", "العصابية", "من الصعب تحديد الأقل تأثيرًا بشكل مطلق"],
+                answer: "من الصعب تحديد الأقل تأثيرًا بشكل مطلق",
+                rationale: "كل سمة تؤثر في سياقات ووظائف مختلفة، لكن الضمير الحي هو أقوى مؤشر عام للأداء، وليس هناك سمة 'أقل تأثيرًا' بشكل مطلق؛ فكل سمة مهمة في سياقها الوظيفي."
+            },
+            {
+                question: "39. الشخص الذي يمتلك درجة عالية من 'العصابية' قد يكون:",
+                options: ["منظمًا وموثوقًا", "هادئًا ومسترخيًا", "قلقًا ومتقلب المزاج", "ودودًا ومتعاونًا"],
+                answer: "قلقًا ومتقلب المزاج",
+                rationale: "العصابية تعني عدم الاستقرار العاطفي والميل إلى المشاعر السلبية مثل القلق، والغضب، والاكتئاب، والتوتر."
+            },
+            {
+                question: "40. أي من المحددات التالية للشخصية يكتسبها الفرد من بيئته ومجتمعه (مثل القيم وثقافة احترام كبار السن)؟",
+                options: ["عوامل جسمانية", "عوامل نفسية (معرفية)", "عوامل نفسية (مزاجية)", "عوامل بيئية (خارجية)"],
+                answer: "عوامل بيئية (خارجية)",
+                rationale: "العوامل البيئية الخارجية، مثل الثقافة والقيم المجتمعية والاجتماعية، هي المكتسبات التي تشكل شخصية الفرد من خلال تفاعله مع بيئته."
+            }
+        ];
+
+        let userAnswers = {};
+        let isQuizFinished = false;
+        let currentQuestionIndex = 0;
+        const totalQuestions = quizData.length;
+
+        // دالة للمساعدة في تحويل الأحرف اللاتينية إلى عربية للمؤشر
+        function convertToEasternArabic(number) {
+            const easternArabic = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+            return String(number).replace(/[0-9]/g, (digit) => easternArabic[digit]);
+        }
+
+        // 1. تهيئة الاختبار (عرض السؤال الأول)
+        function initializeQuiz() {
+            // محاولة استرجاع حالة الاختبار من الجلسة إذا كانت موجودة
+            const savedAnswers = sessionStorage.getItem('userAnswers');
+            if (savedAnswers) {
+                try {
+                    userAnswers = JSON.parse(savedAnswers);
+                } catch (e) {
+                    // في حال كانت البيانات غير صالحة، نبدأ من جديد
+                    userAnswers = {};
+                    console.error("Error parsing userAnswers from sessionStorage", e);
+                }
+            }
+            const savedIndex = sessionStorage.getItem('currentQuestionIndex');
+            // التأكد من أن الفهرس ضمن نطاق الأسئلة وغير منتهي
+            if (savedIndex && parseInt(savedIndex) < totalQuestions) {
+                currentQuestionIndex = parseInt(savedIndex);
+            } else if (Object.keys(userAnswers).length === totalQuestions) {
+                // إذا كانت جميع الأسئلة مجابة، نعتبر الاختبار منتهياً
+                currentQuestionIndex = totalQuestions - 1;
+            }
+
+            renderQuestion(currentQuestionIndex);
+        }
+
+        // 2. تحديث شريط التقدم وحفظ الحالة
+        function updateProgress() {
+            const answeredCount = Object.keys(userAnswers).length;
+            const percentage = (answeredCount / totalQuestions) * 100;
+
+            const progressBar = document.getElementById('progress-bar-fill');
+            const progressText = document.getElementById('progress-text');
+            const submitBtn = document.getElementById('submit-quiz-btn');
+
+            progressBar.style.width = `${percentage}%`;
+            progressText.textContent = ` ${convertToEasternArabic(answeredCount)} / ${convertToEasternArabic(totalQuestions)} سؤال تم الإجابة عليه`;
+
+            // حفظ الحالة في الـ sessionStorage
+            sessionStorage.setItem('userAnswers', JSON.stringify(userAnswers));
+            sessionStorage.setItem('currentQuestionIndex', currentQuestionIndex);
+
+            // تحديث حالة الزر بناءً على ما إذا كان السؤال الحالي مجاباً
+            const currentQNumber = currentQuestionIndex + 1;
+            submitBtn.disabled = !userAnswers[currentQNumber];
+        }
+
+        // 3. معالجة اختيار الإجابة
+        function handleOptionClick(event) {
+            if (isQuizFinished) return;
+
+            const selectedBtn = event.target;
+            const questionId = parseInt(selectedBtn.getAttribute('data-question-id'));
+            const selectedOption = selectedBtn.getAttribute('data-option');
+
+            // إزالة التحديد من جميع الخيارات الأخرى للسؤال نفسه
+            const questionContainer = document.getElementById(`q-${questionId}`);
+            questionContainer.querySelectorAll('.option-button').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+
+            // تحديد الخيار الحالي
+            selectedBtn.classList.add('selected');
+
+            // حفظ الإجابة وتحديث التقدم
+            userAnswers[questionId] = selectedOption;
+            updateProgress();
+        }
+
+        // 4. عرض سؤال محدد
+        function renderQuestion(index) {
+            const quizSection = document.getElementById('quiz-section');
+            quizSection.innerHTML = ''; // مسح المحتوى القديم
+            const item = quizData[index];
+            const questionNumber = index + 1;
+            const submitBtn = document.getElementById('submit-quiz-btn');
+
+            // إظهار أقسام الاختبار الرئيسية
+            document.getElementById('quiz-section').classList.remove('hidden');
+            document.getElementById('submit-section').classList.remove('hidden');
+            document.getElementById('progress-container').classList.remove('hidden');
+            document.getElementById('results-summary-section').classList.add('hidden');
+            document.getElementById('detailed-results-section').classList.add('hidden');
+
+
+            const questionCard = document.createElement('div');
+            questionCard.className = 'question-card';
+            questionCard.id = `q-${questionNumber}`;
+
+            questionCard.innerHTML = `
+                <p class="text-lg text-blue-600 font-semibold mb-2">السؤال ${convertToEasternArabic(questionNumber)} / ${convertToEasternArabic(totalQuestions)}</p>
+                <h3 class="text-2xl font-extrabold text-gray-800 mb-6 leading-relaxed"> ${item.question}</h3>
+            `;
+
+            const optionsContainer = document.createElement('div');
+            optionsContainer.className = 'grid grid-cols-1 gap-3';
+
+            item.options.forEach(option => {
+                const optionBtn = document.createElement('button');
+                optionBtn.className = 'option-button w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-800 focus:outline-none transition duration-150';
+                optionBtn.textContent = option;
+                optionBtn.setAttribute('data-question-id', questionNumber);
+                optionBtn.setAttribute('data-option', option);
+                optionBtn.addEventListener('click', handleOptionClick);
+
+                // تفعيل التحديد إذا كانت الإجابة محفوظة
+                if (userAnswers[questionNumber] === option) {
+                    optionBtn.classList.add('selected');
+                }
+                optionsContainer.appendChild(optionBtn);
+            });
+
+            questionCard.appendChild(optionsContainer);
+            quizSection.appendChild(questionCard);
+
+            // تحديث نص زر التنقل
+            if (index === totalQuestions - 1) {
+                submitBtn.textContent = 'إنهاء الاختبار وعرض النتيجة';
+            } else {
+                submitBtn.textContent = 'السؤال التالي';
+            }
+
+            updateProgress();
+        }
+
+        // 5. معالجة التنقل (زر التالي/الإنهاء)
+        function handleNavigation() {
+            const currentQNumber = currentQuestionIndex + 1;
+            // التحقق من وجود إجابة للسؤال الحالي
+            if (!userAnswers[currentQNumber]) {
+                // يمكن إضافة إشعار مرئي لعدم استخدام alert()
+                console.warn("الرجاء اختيار إجابة قبل المتابعة.");
+                return;
+            }
+
+            if (currentQuestionIndex < totalQuestions - 1) {
+                // الانتقال للسؤال التالي
+                currentQuestionIndex++;
+                renderQuestion(currentQuestionIndex);
+                window.scrollTo(0, 0); // للعودة لأعلى الصفحة
+            } else {
+                // إنهاء الاختبار
+                calculateAndDisplayResults();
+            }
+        }
+
+        // 6. حساب وعرض النتيجة
+        function calculateAndDisplayResults() {
+            let correctAnswers = 0;
+
+            quizData.forEach((item, index) => {
+                const questionId = index + 1;
+                const userAnswer = userAnswers[questionId];
+                if (userAnswer === item.answer) {
+                    correctAnswers++;
+                }
+            });
+
+            isQuizFinished = true;
+
+            // إخفاء قسم الاختبار والتنقل وعرض النتائج
+            document.getElementById('quiz-section').classList.add('hidden');
+            document.getElementById('submit-section').classList.add('hidden');
+            document.getElementById('progress-container').classList.add('hidden');
+            document.getElementById('results-summary-section').classList.remove('hidden');
+            document.getElementById('detailed-results-section').classList.remove('hidden');
+
+            // عرض النتيجة
+            document.getElementById('final-score').textContent = `${convertToEasternArabic(correctAnswers)} / ${convertToEasternArabic(totalQuestions)}`;
+
+            // رسالة بناءً على النتيجة
+            let message = "";
+            const percentage = (correctAnswers / totalQuestions) * 100;
+
+            if (percentage >= 90) {
+                message = "مذهل! نتيجة تفوق ممتازة، أنت متقن للمادة.";
+            } else if (percentage >= 75) {
+                message = "تهانينا! نتيجة قوية جداً، تحتاج لبعض المراجعة لضمان الإتقان الكامل.";
+            } else if (percentage >= 60) {
+                message = "نتيجة جيدة! تحتاج لمراجعة أعمق في المفاهيم الأساسية لتعزيز فهمك.";
+            } else {
+                message = "تحتاج لمراجعة شاملة للمادة والتركيز على جميع المفاهيم.";
+            }
+            document.getElementById('results-message').textContent = message;
+
+            // عرض التفاصيل
+            renderDetailedResults(correctAnswers);
+
+            // مسح حالة الجلسة عند الانتهاء من الاختبار بنجاح
+            sessionStorage.removeItem('userAnswers');
+            sessionStorage.removeItem('currentQuestionIndex');
+        }
+
+        // 7. عرض الإجابات الصحيحة والخاطئة والمنطق
+        function renderDetailedResults(correctCount) {
+            const detailedResultsSection = document.getElementById('detailed-results-section');
+            // إضافة الزر لبدء اختبار جديد
+             detailedResultsSection.innerHTML = `
+                <div class="flex justify-center mt-6 mb-8">
+                    <button onclick="window.location.reload();" class="px-8 py-3 bg-gray-700 text-white font-bold rounded-xl text-lg shadow-lg hover:bg-gray-800 transition duration-300">
+                        ابدأ اختبارًا جديدًا
+                    </button>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-800 mb-4 border-b pb-2">تفاصيل الإجابات (${convertToEasternArabic(correctCount)} إجابة صحيحة)</h3>
+            `;
+
+            quizData.forEach((item, index) => {
+                const questionId = index + 1;
+                const userAnswer = userAnswers[questionId] || "لم يتم الإجابة"; // التعامل مع الأسئلة غير المجابة
+                const isCorrect = userAnswer === item.answer;
+                const statusColor = isCorrect ? 'border-green-500' : 'border-red-500';
+                const statusText = isCorrect ? 'صحيحة' : 'خاطئة';
+                const statusBg = isCorrect ? 'bg-green-50' : 'bg-red-50';
+                const statusIcon = isCorrect ? '&#10004;' : '&#10006;'; // علامة صح أو خطأ
+
+                const resultCard = document.createElement('div');
+                resultCard.className = `p-5 mb-6 rounded-xl border-t-4 shadow-md ${statusColor} ${statusBg}`;
+
+                // إنشاء خيارات الإجابات الملونة
+                const optionsHtml = item.options.map(option => {
+                    let optionClass = 'border-gray-200 bg-white';
+                    let optionText = '';
+
+                    if (option === item.answer) {
+                        // الإجابة الصحيحة
+                        optionClass = 'border-green-500 bg-green-100 font-bold';
+                        optionText = '<span class="text-green-700 font-bold mr-2">(الإجابة الصحيحة)</span>';
+                    } else if (option === userAnswer) {
+                        // إجابة المستخدم الخاطئة
+                        optionClass = 'border-red-500 bg-red-100 font-bold';
+                        optionText = '<span class="text-red-700 font-bold mr-2">(إجابتك)</span>';
+                    } else {
+                         // خيارات لم يتم اختيارها
+                        optionClass = 'border-gray-200 bg-white';
+                    }
+
+                    return `
+                        <div class="p-3 rounded-lg border-2 ${optionClass} transition duration-150 text-gray-800">
+                            ${option}
+                            ${optionText}
+                        </div>
+                    `;
+                }).join('');
+
+                // عرض الإجابة إذا لم يقم المستخدم بالإجابة
+                const userChoiceDisplay = userAnswer === "لم يتم الإجابة"
+                    ? '<p class="text-red-600 font-medium">لم تقم بالإجابة على هذا السؤال.</p>'
+                    : '';
+
+                resultCard.innerHTML = `
+                    <div class="flex items-start justify-between mb-4">
+                        <h4 class="text-xl font-bold text-gray-800">السؤال ${convertToEasternArabic(questionId)}: ${item.question}</h4>
+                        <span class="inline-flex items-center text-sm font-semibold px-3 py-1 rounded-full ${isCorrect ? 'text-green-800 bg-green-200' : 'text-red-800 bg-red-200'}">
+                            ${statusIcon} ${statusText}
+                        </span>
+                    </div>
+
+                    ${userChoiceDisplay}
+
+                    <div class="space-y-3">
+                        ${optionsHtml}
+                    </div>
+
+                    <div class="mt-4 p-4 bg-gray-100 rounded-lg">
+                        <p class="font-bold text-gray-700 mb-1">المنطق (السبب):</p>
+                        <p class="text-gray-600 text-sm leading-relaxed">${item.rationale}</p>
+                    </div>
+                `;
+                detailedResultsSection.appendChild(resultCard);
+            });
+        }
+
+        // إعداد المستمع لزر التنقل الرئيسي (التالي/الإنهاء)
+        document.getElementById('submit-quiz-btn').addEventListener('click', handleNavigation);
+
+        // بدء الاختبار عند تحميل الصفحة
+        window.onload = initializeQuiz;
+  </script>
+</body>
+</html>
